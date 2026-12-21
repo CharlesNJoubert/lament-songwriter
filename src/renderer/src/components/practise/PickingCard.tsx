@@ -8,6 +8,8 @@ interface Props {
   step: number
   bar: number
   running: boolean
+  /** Chord sounding now (from the chart); picks the matching bar. */
+  chord?: string
   /** True when chords are moved off the written key, so the tab no longer matches. */
   shifted: boolean
 }
@@ -56,15 +58,23 @@ const TOP = 12
 const GAP = 13
 
 /** One bar of picking as mini tab, each note coloured by the finger that plays it. */
-export default function PickingCard({ measures, sectionLabel, step, bar, running, shifted }: Props) {
+export default function PickingCard({ measures, sectionLabel, step, bar, running, chord, shifted }: Props) {
   const group = useMemo(() => barsFor(measures, sectionLabel), [measures, sectionLabel])
   const [picked, setPicked] = useState(0)
   useEffect(() => setPicked(0), [group])
 
   if (!group) return null
   const bars = group.bars.filter((b) => b.tabNotes.length)
-  // While the metronome runs, move through the section's bars in time.
-  const index = running && bar > 0 ? (bar - 1) % bars.length : Math.min(picked, bars.length - 1)
+  // While playing, show the bar for the chord that is sounding; if the tab has
+  // no bar for it, step through the section's bars in time.
+  const matching = chord ? bars.findIndex((b) => b.chordName === chord) : -1
+  const index = running
+    ? matching >= 0
+      ? matching
+      : bar > 0
+        ? (bar - 1) % bars.length
+        : 0
+    : Math.min(picked, bars.length - 1)
   const measure = bars[index]
 
   const starts: number[] = []
