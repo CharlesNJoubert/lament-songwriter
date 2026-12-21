@@ -25,6 +25,12 @@ declare global {
       getSettings: () => Promise<AppSettings>
       saveSettings: (patch: SettingsPatch) => Promise<AppSettings>
       analyseVideo: (url: string) => Promise<AnalyseResult>
+      /** Save a song as a .json file (asks where). */
+      exportSong?: (name: string, json: string) => Promise<{ ok: boolean; path?: string }>
+      /** Pick a song .json file; resolves to its text, or null if cancelled. */
+      importSongFile?: () => Promise<string | null>
+      /** A song handed to the app at launch (desktop: --import-song), once; null if none. */
+      takePendingSong?: () => Promise<string | null>
     }
   }
 }

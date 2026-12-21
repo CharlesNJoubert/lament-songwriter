@@ -40,7 +40,7 @@ function NavButton({ id, icon, label }: Item) {
   return (
     <button
       onClick={() => setActivePanel(id)}
-      className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 ${
+      className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 md:w-full md:px-2.5 md:py-2 ${
         isActive ? 'bg-gray-800 text-indigo-200' : 'text-gray-400 hover:bg-gray-900 hover:text-gray-200'
       }`}
       title={label}
@@ -54,18 +54,18 @@ function NavButton({ id, icon, label }: Item) {
 
 export default function Sidebar() {
   return (
-    <nav className="flex w-14 shrink-0 flex-col border-r border-gray-800 bg-gray-950 xl:w-48">
-      <div className="flex items-center gap-2.5 px-3 py-4">
+    <nav className="flex h-14 w-full shrink-0 flex-row items-center border-t border-gray-800 bg-gray-950 md:h-auto md:w-14 md:flex-col md:items-stretch md:border-t-0 md:border-r xl:w-48">
+      <div className="hidden items-center gap-2.5 px-3 py-4 md:flex">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
           <Guitar size={16} className="text-white" />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2">
+      <div className="scrollbar-none flex min-w-0 flex-1 flex-row gap-1 overflow-x-auto px-2 md:flex-col md:gap-4 md:overflow-x-visible md:overflow-y-auto">
         {GROUPS.map((g) => (
-          <div key={g.name} className="flex flex-col gap-0.5">
+          <div key={g.name} className="flex flex-row gap-0.5 md:flex-col">
             <span className="hidden px-2.5 pb-1 text-xs text-gray-600 xl:block">{g.name}</span>
-            <div className="mx-2 mb-1 border-t border-gray-800 xl:hidden" />
+            <div className="mx-2 mb-1 hidden border-t border-gray-800 md:block xl:hidden" />
             {g.items.map((item) => (
               <NavButton key={item.id} {...item} />
             ))}
@@ -73,7 +73,7 @@ export default function Sidebar() {
         ))}
       </div>
 
-      <div className="border-t border-gray-800 p-2">
+      <div className="shrink-0 border-l border-gray-800 p-1 md:border-t md:border-l-0 md:p-2">
         <NavButton id="settings" icon={<Settings size={19} />} label="Settings" />
       </div>
     </nav>

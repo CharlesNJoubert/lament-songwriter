@@ -50,7 +50,7 @@ export default function SettingsPanel() {
             </button>
             .{' '}
             {settings?.encryptionAvailable === false
-              ? 'This computer has no system keychain the app can use, so a saved key is kept unencrypted in the app’s settings file. It is only sent to Google.'
+              ? 'This device has no system keychain the app can use, so a saved key is kept unencrypted in the app’s own storage. It is only sent to Google.'
               : 'It is stored encrypted with your system keychain and only sent to Google.'}
           </p>
 

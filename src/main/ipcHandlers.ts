@@ -1,51 +1,31 @@
-import { ipcMain, shell } from 'electron'
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { readFile, writeFile } from 'fs/promises'
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { getGoogleKey, getModel, getPublicSettings, saveSettings } from './settings'
 import { analyseVideo, youtubeId } from './videoAnalysis'
-
-interface LyricRequest {
-  context: string
-  prompt: string
-  key?: string
-  tempo?: number
-  moods?: string[]
-}
-
-const NO_KEY =
-  'No Google AI key yet. Open Settings and paste a free key from aistudio.google.com.'
-
-function buildPrompt(req: LyricRequest): string {
-  const moods = req.moods?.length ? req.moods.join(', ') : 'melancholic, longing'
-  const key = req.key || 'Em'
-  const tempo = req.tempo || 80
-
-  return `You are a compassionate lament song lyricist with deep emotional sensitivity. The song is in the key of ${key}, tempo ${tempo} BPM.
-Mood: ${moods}.
-
-Current lyrics:
----
-${req.context || '(empty — no lyrics written yet)'}
----
-
-Task: ${req.prompt}
-
-Write only the lyric output. No commentary, no explanation, no labels. Just the raw lyrics.`
-}
-
-function friendlyError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err)
-  // SDK errors read "Error fetching from …/models/x:generateContent: [404 Not Found] …", so
-  // match the bracketed status, never bare words that also appear in the URL.
-  if (/API key not valid|API_KEY_INVALID|\[40[13]\b/i.test(msg)) return 'Google rejected the API key. Check it in Settings.'
-  if (/\[503\b|high demand|overloaded/i.test(msg)) return 'Gemini is busy right now. Try again in a few minutes.'
-  if (/\[404\b/.test(msg) && /model/i.test(msg)) return 'That Gemini model is not available. Pick another in Settings.'
-  if (/\[429\b|RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg)) return 'Free-tier limit reached. Wait a minute and try again.'
-  return msg || 'Unknown error from the AI'
-}
+import { LyricRequest, NO_KEY, buildPrompt, friendlyError } from './aiShared'
 
 export function registerIpcHandlers(): void {
   ipcMain.on('shell:openExternal', (_event, url: string) => {
     shell.openExternal(url)
+  })
+
+  // Songs travel as .json files between computers and the phone.
+  ipcMain.handle('song:export', async (e, name: string, json: string) => {
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const res = await dialog.showSaveDialog(win!, {
+      defaultPath: `${name.replace(/[\\/:*?"<>|]+/g, '-')}.json`,
+      filters: [{ name: 'Song', extensions: ['json'] }]
+    })
+    if (res.canceled || !res.filePath) return { ok: false }
+    await writeFile(res.filePath, json, 'utf8')
+    return { ok: true, path: res.filePath }
+  })
+  ipcMain.handle('song:importFile', async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const res = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: 'Song', extensions: ['json'] }] })
+    if (res.canceled || !res.filePaths[0]) return null
+    return readFile(res.filePaths[0], 'utf8')
   })
 
   ipcMain.handle('settings:get', () => getPublicSettings())
