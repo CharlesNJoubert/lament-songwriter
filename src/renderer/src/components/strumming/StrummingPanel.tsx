@@ -3,6 +3,7 @@ import PatternRow from './PatternRow'
 
 export default function StrummingPanel() {
   const patterns = useSongStore((s) => s.song.strummingPatterns)
+  const compound = useSongStore((s) => s.song.timeSignature[1] === 8)
 
   return (
     <div className="h-full flex flex-col p-6 overflow-y-auto">
@@ -15,7 +16,7 @@ export default function StrummingPanel() {
 
       <div className="space-y-4">
         {patterns.map((pattern, i) => (
-          <PatternRow key={i} pattern={pattern} />
+          <PatternRow key={i} pattern={pattern} compound={compound} />
         ))}
       </div>
 
@@ -36,13 +37,12 @@ export default function StrummingPanel() {
             <span className="text-xs text-gray-400">Muted / chuck</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-gray-600 text-lg">—</span>
+            <span className="text-gray-600 text-lg">·</span>
             <span className="text-xs text-gray-400">Rest</span>
           </div>
         </div>
         <p className="text-xs text-gray-500 mt-3">
-          Cells with a highlighted border indicate accented beats.
-          ¼ = quarter note, ⅛ = eighth note, 1/16 = sixteenth note.
+          Bold arrows are accented. Count out loud under each strum: wider cells last a full beat.
         </p>
       </div>
 

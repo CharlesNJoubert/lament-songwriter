@@ -1,3 +1,4 @@
+import { stripChords } from '../../lib/chart'
 import { useState } from 'react'
 import { Sparkles, Copy, Plus, RotateCcw, Loader2 } from 'lucide-react'
 import { useSongStore } from '../../store/songStore'
@@ -48,7 +49,7 @@ export default function AIAssistant() {
   const handleGenerate = async () => {
     const selectedTask = TASK_OPTIONS.find((t) => t.id === task)!
     await generate({
-      context: song.lyrics,
+      context: stripChords(song.lyrics),
       prompt: customPrompt || selectedTask.prompt,
       key: song.key,
       tempo: song.tempo,

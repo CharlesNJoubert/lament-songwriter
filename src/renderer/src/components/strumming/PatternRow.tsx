@@ -1,29 +1,17 @@
 import { StrummingPattern } from '../../types/song'
-import BeatCell from './BeatCell'
+import StrumStrip from '../practise/StrumStrip'
 
 interface Props {
   pattern: StrummingPattern
+  compound: boolean
 }
 
-export default function PatternRow({ pattern }: Props) {
+export default function PatternRow({ pattern, compound }: Props) {
   return (
-    <div className="bg-gray-800 rounded-xl p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-200">{pattern.name}</h3>
-        <span className="text-xs text-gray-500">{pattern.beats.length} beats</span>
-      </div>
-      <div className="flex gap-2 flex-wrap">
-        {pattern.beats.map((beat, i) => (
-          <BeatCell key={i} beat={beat} beatNumber={i + 1} />
-        ))}
-      </div>
-      <div className="mt-3 text-xs text-gray-500 font-mono">
-        {pattern.beats.map((b) => {
-          if (b.direction === 'down') return '↓'
-          if (b.direction === 'up') return '↑'
-          if (b.direction === 'muted') return 'x'
-          return '-'
-        }).join(' ')}
+    <div className="rounded-xl border border-gray-800 bg-gray-900 p-4">
+      <h3 className="mb-3 text-sm font-semibold text-gray-200">{pattern.name}</h3>
+      <div className="max-w-xl">
+        <StrumStrip pattern={pattern} step={-1} compound={compound} large />
       </div>
     </div>
   )

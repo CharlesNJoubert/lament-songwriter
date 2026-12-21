@@ -12,5 +12,9 @@ contextBridge.exposeInMainWorld('api', {
     return () => ipcRenderer.removeListener('lyrics:chunk', listener)
   },
 
-  openExternal: (url: string) => ipcRenderer.send('shell:openExternal', url)
+  openExternal: (url: string) => ipcRenderer.send('shell:openExternal', url),
+
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  saveSettings: (patch: unknown) => ipcRenderer.invoke('settings:set', patch),
+  analyseVideo: (url: string) => ipcRenderer.invoke('video:analyse', url)
 })

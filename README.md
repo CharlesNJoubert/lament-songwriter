@@ -1,6 +1,6 @@
-# Lament Songwriter
+# Geetar Practise
 
-A desktop app for writing lament songs. Includes guitar tabs, sheet music, chord diagrams with finger positions, strumming/picking patterns, YouTube tutorial videos, and an AI lyric assistant powered by Google Gemini (free tier).
+A desktop app for learning and writing songs on guitar. Paste a YouTube lesson and Gemini breaks it down into a chord sheet with strumming, lyrics, tab and video timestamps. Then practise it with chords over lyrics, autoscroll, a metronome that lights up each strum, transpose, capo, easier or power chords, and a scale to solo over. Also includes chord diagrams, sheet music, fingerpicking guides and an AI lyric assistant (Google Gemini, free tier).
 
 Pre-loaded with "How Long (Psalm 13)" in E minor — Em · Cmaj7 · G · D/F# at 80 BPM.
 
@@ -29,6 +29,8 @@ cp .env.example .env
 #   GOOGLE_API_KEY=AIza...
 ```
 
+Or skip `.env` and paste the key in the app under **Settings** (stored encrypted with the OS keychain).
+
 ---
 
 ## Running the App
@@ -56,6 +58,9 @@ Navigate using the icon sidebar on the left. Hover over it to see panel names.
 
 | Panel | What it shows |
 |---|---|
+| **Practise** | The default view. Chords over lyrics, autoscroll (Space), metronome (M) with the strum pattern lighting up in time, practice tempo %, transpose, capo, chord style (as written / easier / power), text size. Side rail: the video with jump-to-section times, every chord diagram, the strum for the current section, a scale on the fretboard, and a song map. |
+| **Import from YouTube** | Title bar button. Paste a lesson link; Gemini watches it (2–5 minutes) and creates a new song: chord chart, exact chord shapes, strumming, tab, tuning, capo, tempo and section timestamps. |
+| **Settings** | Google AI key and Gemini model. |
 | **AI Lyrics** | Write lyrics with Google Gemini (free). Choose a task (improve, next line, rhyme, full verse), select a mood tag, and generate suggestions. Requires `GOOGLE_API_KEY` in `.env`. |
 | **Sheet Music** | Standard notation for the chord progression, rendered with VexFlow. |
 | **Guitar Tabs** | Tablature view of the same progression — 6-string standard tuning. |
@@ -68,7 +73,7 @@ Navigate using the icon sidebar on the left. Hover over it to see panel names.
 ## Editing the Song
 
 - **Title** — click the song title at the top of the window and type a new name.
-- **Lyrics** — edit directly in the AI Lyrics panel text area.
+- **Lyrics and chords** — edit in the AI Lyrics panel. Put chords in square brackets before the syllable they change on, e.g. `[Em]How long will you [Cmaj7]forget me`. Lines like `Verse 1:` or `[Chorus]` start a section. The Practise view renders this as a chord sheet.
 - **Chords / key / tempo** — edit `src/renderer/src/data/defaultSong.ts` and rebuild.
 
 ---

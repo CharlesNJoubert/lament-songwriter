@@ -1,7 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { SongData, PanelId, StrummingPattern } from '../types/song'
-import { DEFAULT_SONG, createBlankSong } from '../data/defaultSong'
+import {
+  DEFAULT_SONG,
+  DEFAULT_LYRICS,
+  LEGACY_DEFAULT_LYRICS,
+  CHORUS_PATTERN,
+  createBlankSong
+} from '../data/defaultSong'
 
 interface SongStore {
   songs: SongData[]
@@ -24,6 +30,7 @@ interface SongStore {
   addVideoId: (videoId: string) => void
   removeVideoId: (videoId: string) => void
   addStrummingPattern: (pattern: StrummingPattern) => void
+  addSong: (song: SongData) => void
 }
 
 function patchActive(songs: SongData[], id: string, patch: Partial<SongData>): SongData[] {
@@ -36,13 +43,16 @@ export const useSongStore = create<SongStore>()(
       songs: [DEFAULT_SONG],
       activeSongId: DEFAULT_SONG.id,
       song: DEFAULT_SONG,
-      activePanel: 'lyrics' as PanelId,
+      activePanel: 'practise' as PanelId,
       selectedChord: 'Em',
 
       switchSong: (id) => {
         const song = get().songs.find((s) => s.id === id)
         if (song) set({ activeSongId: id, song })
       },
+
+      addSong: (song) =>
+        set((state) => ({ songs: [...state.songs, song], activeSongId: song.id, song })),
 
       createSong: () => {
         const id = Date.now().toString(36)
@@ -113,7 +123,32 @@ export const useSongStore = create<SongStore>()(
     }),
     {
       name: 'lament-songs',
-      partialize: (state) => ({ songs: state.songs, activeSongId: state.activeSongId })
+      version: 1,
+      partialize: (state) => ({ songs: state.songs, activeSongId: state.activeSongId }),
+      // v0 → v1: write chords into the bundled song's lyrics (only if never edited)
+      // and fix its chorus strum pattern, which was one eighth-note short.
+      migrate: (persisted, version) => {
+        const state = persisted as { songs?: SongData[]; activeSongId?: string }
+        if (version < 1 && state.songs) {
+          state.songs = state.songs.map((s) => {
+            if (s.id !== DEFAULT_SONG.id) return s
+            const lyrics = s.lyrics === LEGACY_DEFAULT_LYRICS ? DEFAULT_LYRICS : s.lyrics
+            const strummingPatterns = s.strummingPatterns.map((p) =>
+              p.name === CHORUS_PATTERN.name && p.beats.length === 7 ? CHORUS_PATTERN : p
+            )
+            return { ...s, lyrics, strummingPatterns }
+          })
+        }
+        return state as SongStore
+      },
+      // `song` is not persisted: rebuild it from the saved list so the active
+      // song (and its edits) survive a restart.
+      merge: (persisted, current) => {
+        const p = persisted as Partial<SongStore>
+        const songs = p.songs?.length ? p.songs : current.songs
+        const song = songs.find((s) => s.id === p.activeSongId) ?? songs[0]
+        return { ...current, songs, activeSongId: song.id, song }
+      }
     }
   )
 )

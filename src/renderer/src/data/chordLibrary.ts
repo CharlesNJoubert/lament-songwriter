@@ -246,5 +246,135 @@ export const CHORD_LIBRARY: Record<string, ChordDef> = {
       { string: 2, fret: 0, finger: 0 },
       { string: 1, fret: 2, finger: 4 }
     ]
+  },
+  D: {
+    name: 'D',
+    displayName: 'D major',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: -1, finger: 0 },
+      { string: 4, fret: 0, finger: 0 },
+      { string: 3, fret: 2, finger: 1 },
+      { string: 2, fret: 3, finger: 3 },
+      { string: 1, fret: 2, finger: 2 }
+    ]
+  },
+  A: {
+    name: 'A',
+    displayName: 'A major',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: 0, finger: 0 },
+      { string: 4, fret: 2, finger: 1 },
+      { string: 3, fret: 2, finger: 2 },
+      { string: 2, fret: 2, finger: 3 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  A7: {
+    name: 'A7',
+    displayName: 'A dominant 7',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: 0, finger: 0 },
+      { string: 4, fret: 2, finger: 2 },
+      { string: 3, fret: 0, finger: 0 },
+      { string: 2, fret: 2, finger: 3 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  D7: {
+    name: 'D7',
+    displayName: 'D dominant 7',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: -1, finger: 0 },
+      { string: 4, fret: 0, finger: 0 },
+      { string: 3, fret: 2, finger: 2 },
+      { string: 2, fret: 1, finger: 1 },
+      { string: 1, fret: 2, finger: 3 }
+    ]
+  },
+  E7: {
+    name: 'E7',
+    displayName: 'E dominant 7',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: 0, finger: 0 },
+      { string: 5, fret: 2, finger: 2 },
+      { string: 4, fret: 0, finger: 0 },
+      { string: 3, fret: 1, finger: 1 },
+      { string: 2, fret: 0, finger: 0 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  G7: {
+    name: 'G7',
+    displayName: 'G dominant 7',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: 3, finger: 3 },
+      { string: 5, fret: 2, finger: 2 },
+      { string: 4, fret: 0, finger: 0 },
+      { string: 3, fret: 0, finger: 0 },
+      { string: 2, fret: 0, finger: 0 },
+      { string: 1, fret: 1, finger: 1 }
+    ]
+  },
+  C7: {
+    name: 'C7',
+    displayName: 'C dominant 7',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: 3, finger: 3 },
+      { string: 4, fret: 2, finger: 2 },
+      { string: 3, fret: 3, finger: 4 },
+      { string: 2, fret: 1, finger: 1 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  Asus2: {
+    name: 'Asus2',
+    displayName: 'A suspended 2',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: 0, finger: 0 },
+      { string: 4, fret: 2, finger: 1 },
+      { string: 3, fret: 2, finger: 2 },
+      { string: 2, fret: 0, finger: 0 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  Asus4: {
+    name: 'Asus4',
+    displayName: 'A suspended 4',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: 0, finger: 0 },
+      { string: 4, fret: 2, finger: 1 },
+      { string: 3, fret: 2, finger: 2 },
+      { string: 2, fret: 3, finger: 3 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
+  },
+  Dsus2: {
+    name: 'Dsus2',
+    displayName: 'D suspended 2',
+    baseFret: 1,
+    fingers: [
+      { string: 6, fret: -1, finger: 0 },
+      { string: 5, fret: -1, finger: 0 },
+      { string: 4, fret: 0, finger: 0 },
+      { string: 3, fret: 2, finger: 1 },
+      { string: 2, fret: 3, finger: 3 },
+      { string: 1, fret: 0, finger: 0 }
+    ]
   }
 }

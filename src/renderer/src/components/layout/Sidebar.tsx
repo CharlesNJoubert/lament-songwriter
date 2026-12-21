@@ -1,56 +1,80 @@
-import { Music2, FileMusic, Hand, Waves, Youtube, Sparkles, Guitar, BookOpen, Fingerprint } from 'lucide-react'
+import {
+  Music2,
+  FileMusic,
+  Hand,
+  Waves,
+  Youtube,
+  Sparkles,
+  Guitar,
+  BookOpen,
+  Fingerprint,
+  ListMusic,
+  Settings
+} from 'lucide-react'
 import { useSongStore } from '../../store/songStore'
 import { PanelId } from '../../types/song'
 
-const NAV_ITEMS: { id: PanelId; icon: React.ReactNode; label: string }[] = [
-  { id: 'lyrics', icon: <Sparkles size={20} />, label: 'AI Lyrics' },
-  { id: 'sheet', icon: <FileMusic size={20} />, label: 'Sheet Music' },
-  { id: 'tabs', icon: <Music2 size={20} />, label: 'Guitar Tabs' },
-  { id: 'chords', icon: <Hand size={20} />, label: 'Chords' },
-  { id: 'strumming', icon: <Waves size={20} />, label: 'Strumming' },
-  { id: 'videos', icon: <Youtube size={20} />, label: 'Videos' },
-  { id: 'theory', icon: <BookOpen size={20} />, label: 'Theory' },
-  { id: 'fingerpicking', icon: <Fingerprint size={20} />, label: 'Fingerpicking' }
+type Item = { id: PanelId; icon: React.ReactNode; label: string }
+
+// Grouped by what you are doing: playing the song, writing it, or learning theory.
+const GROUPS: { name: string; items: Item[] }[] = [
+  {
+    name: 'Play',
+    items: [
+      { id: 'practise', icon: <ListMusic size={19} />, label: 'Practise' },
+      { id: 'chords', icon: <Hand size={19} />, label: 'Chords' },
+      { id: 'strumming', icon: <Waves size={19} />, label: 'Strumming' },
+      { id: 'fingerpicking', icon: <Fingerprint size={19} />, label: 'Fingerpicking' },
+      { id: 'tabs', icon: <Music2 size={19} />, label: 'Guitar Tabs' },
+      { id: 'sheet', icon: <FileMusic size={19} />, label: 'Sheet Music' },
+      { id: 'videos', icon: <Youtube size={19} />, label: 'Videos' }
+    ]
+  },
+  { name: 'Write', items: [{ id: 'lyrics', icon: <Sparkles size={19} />, label: 'AI Lyrics' }] },
+  { name: 'Learn', items: [{ id: 'theory', icon: <BookOpen size={19} />, label: 'Theory' }] }
 ]
 
-export default function Sidebar() {
-  const activePanel = useSongStore((s) => s.activePanel)
+function NavButton({ id, icon, label }: Item) {
+  const isActive = useSongStore((s) => s.activePanel === id)
   const setActivePanel = useSongStore((s) => s.setActivePanel)
-
   return (
-    <nav className="group flex flex-col w-14 hover:w-48 bg-gray-950 border-r border-gray-800 shrink-0 overflow-hidden transition-all duration-200 ease-in-out">
-      {/* Logo area */}
-      <div className="flex items-center gap-3 px-3 py-4 border-b border-gray-800">
-        <div className="shrink-0 w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+    <button
+      onClick={() => setActivePanel(id)}
+      className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-150 ${
+        isActive ? 'bg-gray-800 text-indigo-200' : 'text-gray-400 hover:bg-gray-900 hover:text-gray-200'
+      }`}
+      title={label}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      <span className="shrink-0">{icon}</span>
+      <span className="hidden whitespace-nowrap text-sm font-medium xl:inline">{label}</span>
+    </button>
+  )
+}
+
+export default function Sidebar() {
+  return (
+    <nav className="flex w-14 shrink-0 flex-col border-r border-gray-800 bg-gray-950 xl:w-48">
+      <div className="flex items-center gap-2.5 px-3 py-4">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600">
           <Guitar size={16} className="text-white" />
         </div>
-        <span className="opacity-0 group-hover:opacity-100 whitespace-nowrap text-xs font-semibold text-gray-400 uppercase tracking-wider transition-opacity duration-200">
-          Song Builder
-        </span>
       </div>
 
-      {/* Nav items */}
-      <div className="flex flex-col gap-1 p-2 flex-1">
-        {NAV_ITEMS.map(({ id, icon, label }) => {
-          const isActive = activePanel === id
-          return (
-            <button
-              key={id}
-              onClick={() => setActivePanel(id)}
-              className={`flex items-center gap-3 px-2 py-2.5 rounded-lg text-left transition-colors duration-150 ${
-                isActive
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'
-              }`}
-              title={label}
-            >
-              <span className="shrink-0">{icon}</span>
-              <span className="opacity-0 group-hover:opacity-100 whitespace-nowrap text-sm font-medium transition-opacity duration-200">
-                {label}
-              </span>
-            </button>
-          )
-        })}
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2">
+        {GROUPS.map((g) => (
+          <div key={g.name} className="flex flex-col gap-0.5">
+            <span className="hidden px-2.5 pb-1 text-xs text-gray-600 xl:block">{g.name}</span>
+            <div className="mx-2 mb-1 border-t border-gray-800 xl:hidden" />
+            {g.items.map((item) => (
+              <NavButton key={item.id} {...item} />
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-gray-800 p-2">
+        <NavButton id="settings" icon={<Settings size={19} />} label="Settings" />
       </div>
     </nav>
   )

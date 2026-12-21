@@ -61,7 +61,7 @@ export default function StaveRenderer({ measures, timeSignature, songKey }: Prop
         if (row.label) {
           context.save()
           context.setFont('Arial', 11, 'bold')
-          context.fillStyle = '#6366f1'
+          context.fillStyle = '#9b6b1f'
           ;(context as unknown as CanvasRenderingContext2D).fillText(row.label, 20, rowY + LABEL_H - 4)
           context.restore()
         }

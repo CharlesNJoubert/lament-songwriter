@@ -1,4 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
+import type { AppSettings, AnalyseResult, SettingsPatch } from '../renderer/src/types/ipc'
 
 export interface LyricRequest {
   context: string
@@ -21,6 +22,9 @@ declare global {
       generateLyrics: (req: LyricRequest) => Promise<void>
       onLyricsChunk: (cb: (chunk: LyricChunk) => void) => () => void
       openExternal: (url: string) => void
+      getSettings: () => Promise<AppSettings>
+      saveSettings: (patch: SettingsPatch) => Promise<AppSettings>
+      analyseVideo: (url: string) => Promise<AnalyseResult>
     }
   }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Trash2, Play } from 'lucide-react'
+import { Trash2, Play, Wand2 } from 'lucide-react'
+import { useUIStore } from '../../store/uiStore'
 import { useSongStore } from '../../store/songStore'
 import VideoPlayer from './VideoPlayer'
 import VideoSearch from './VideoSearch'
@@ -9,6 +10,7 @@ export default function VideosPanel() {
   const addVideoId = useSongStore((s) => s.addVideoId)
   const removeVideoId = useSongStore((s) => s.removeVideoId)
   const [activeId, setActiveId] = useState<string | null>(videoIds[0] ?? null)
+  const openImport = useUIStore((s) => s.openImport)
 
   const handleAdd = (id: string) => {
     addVideoId(id)
@@ -72,9 +74,17 @@ export default function VideosPanel() {
         {activeId ? (
           <div>
             <VideoPlayer videoId={activeId} />
-            <p className="text-xs text-gray-500 mt-2 font-mono text-center">
-              Video ID: {activeId}
-            </p>
+            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900 px-4 py-3">
+              <p className="text-sm text-gray-300">
+                Like this lesson? Turn it into a chord sheet with strumming, lyrics and tab.
+              </p>
+              <button
+                onClick={() => openImport(`https://youtu.be/${activeId}`)}
+                className="flex shrink-0 items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+              >
+                <Wand2 size={15} /> Break it down
+              </button>
+            </div>
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center">
@@ -83,7 +93,7 @@ export default function VideosPanel() {
             </div>
             <h2 className="text-lg font-semibold text-gray-400 mb-2">No video selected</h2>
             <p className="text-sm text-gray-600 max-w-xs">
-              Paste a YouTube URL in the sidebar, or search for a lament guitar tutorial to get started.
+              Paste a YouTube lesson in the sidebar to watch it here and break it down into a chord sheet.
             </p>
           </div>
         )}
