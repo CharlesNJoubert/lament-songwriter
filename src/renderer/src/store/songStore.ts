@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { SongData, PanelId, StrummingPattern } from '../types/song'
 import {
   DEFAULT_SONG,
+  THE_LIST_SONG,
   DEFAULT_LYRICS,
   LEGACY_DEFAULT_LYRICS,
   CHORUS_PATTERN,
@@ -40,7 +41,7 @@ function patchActive(songs: SongData[], id: string, patch: Partial<SongData>): S
 export const useSongStore = create<SongStore>()(
   persist(
     (set, get) => ({
-      songs: [DEFAULT_SONG],
+      songs: [DEFAULT_SONG, THE_LIST_SONG],
       activeSongId: DEFAULT_SONG.id,
       song: DEFAULT_SONG,
       activePanel: 'practise' as PanelId,
@@ -123,14 +124,26 @@ export const useSongStore = create<SongStore>()(
     }),
     {
       name: 'lament-songs',
-      version: 1,
+      version: 3,
       partialize: (state) => ({ songs: state.songs, activeSongId: state.activeSongId }),
-      // v0 → v1: write chords into the bundled song's lyrics (only if never edited)
-      // and fix its chorus strum pattern, which was one eighth-note short.
       migrate: (persisted, version) => {
         const state = persisted as { songs?: SongData[]; activeSongId?: string }
-        if (version < 1 && state.songs) {
-          state.songs = state.songs.map((s) => {
+        let songs = state.songs ?? [DEFAULT_SONG]
+
+        // → v2: add preset songs missing from older saves (only once, so a
+        // preset the user deleted later stays deleted).
+        if (version < 2) {
+          const presets = [DEFAULT_SONG, THE_LIST_SONG]
+          songs = [...songs]
+          for (const preset of presets) {
+            if (!songs.find((s) => s.id === preset.id)) songs.splice(presets.indexOf(preset), 0, preset)
+          }
+        }
+
+        // → v3: write chords into the bundled song's lyrics (only if never
+        // edited) and fix its chorus strum, which was one eighth-note short.
+        if (version < 3) {
+          songs = songs.map((s) => {
             if (s.id !== DEFAULT_SONG.id) return s
             const lyrics = s.lyrics === LEGACY_DEFAULT_LYRICS ? DEFAULT_LYRICS : s.lyrics
             const strummingPatterns = s.strummingPatterns.map((p) =>
@@ -139,7 +152,8 @@ export const useSongStore = create<SongStore>()(
             return { ...s, lyrics, strummingPatterns }
           })
         }
-        return state as SongStore
+
+        return { ...state, songs } as SongStore
       },
       // `song` is not persisted: rebuild it from the saved list so the active
       // song (and its edits) survive a restart.
