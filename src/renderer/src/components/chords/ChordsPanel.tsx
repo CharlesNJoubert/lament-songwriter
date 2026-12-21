@@ -36,7 +36,7 @@ export default function ChordsPanel() {
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
             Chords in this song
           </h2>
-          <div className="grid grid-cols-4 gap-3 mb-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
             {chordProgression.map((chordName, i) => {
               const def = getChordDef(chordName, voicings)
               if (!def) return null
@@ -56,7 +56,7 @@ export default function ChordsPanel() {
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
             All Chords
           </h2>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Object.values(CHORD_LIBRARY).map((chord) => (
               <ChordCard
                 key={chord.name}
@@ -71,7 +71,7 @@ export default function ChordsPanel() {
 
       {/* Detail panel */}
       {selected && (
-        <div className="w-72 bg-gray-950 border-l border-gray-800 p-6 flex flex-col items-center overflow-y-auto">
+        <div className="hidden w-72 flex-col items-center overflow-y-auto border-l border-gray-800 bg-gray-950 p-6 md:flex">
           <h2 className="text-xl font-bold text-gray-100 mb-1">{selected.name}</h2>
           <p className="text-sm text-gray-400 mb-6">{selected.displayName}</p>
 

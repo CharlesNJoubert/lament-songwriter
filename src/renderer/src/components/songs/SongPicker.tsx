@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus, Copy, Trash2, Music, Youtube } from 'lucide-react'
+import { ChevronDown, Plus, Copy, Trash2, Music, Youtube, Download, Upload } from 'lucide-react'
+import { exportSong, parseSongJson, pickSongFile } from '../../lib/songFile'
 import { useUIStore } from '../../store/uiStore'
 import { useSongStore } from '../../store/songStore'
 
@@ -14,6 +15,30 @@ export default function SongPicker() {
   const duplicateSong = useSongStore((s) => s.duplicateSong)
   const deleteSong = useSongStore((s) => s.deleteSong)
   const openImport = useUIStore((s) => s.openImport)
+  const addSong = useSongStore((s) => s.addSong)
+  const song = useSongStore((s) => s.song)
+  const [note, setNote] = useState('')
+
+  const flash = (msg: string) => {
+    setNote(msg)
+    setTimeout(() => setNote(''), 3500)
+  }
+  const onExport = async () => {
+    const where = await exportSong(song)
+    if (where) flash(`Saved ${where}`)
+  }
+  const onImportFile = async () => {
+    const text = await pickSongFile()
+    if (!text) return
+    try {
+      const s = parseSongJson(text)
+      addSong(s)
+      flash(`Added ${s.title}`)
+      setOpen(false)
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Could not read that file.')
+    }
+  }
 
   useEffect(() => {
     function onOutside(e: MouseEvent) {
@@ -54,6 +79,22 @@ export default function SongPicker() {
               <Youtube size={14} />
               New song from a YouTube lesson
             </button>
+            <button
+              onClick={() => void onImportFile()}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-gray-800 transition-colors"
+            >
+              <Upload size={14} />
+              Import a song file
+            </button>
+            <button
+              onClick={() => void onExport()}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-gray-800 transition-colors"
+              title="Save this song as a file to open on another computer or your phone"
+            >
+              <Download size={14} />
+              Export this song
+            </button>
+            {note && <p className="px-3 pt-1 text-xs text-indigo-200" role="status">{note}</p>}
           </div>
 
           <div className="max-h-64 overflow-y-auto p-2 space-y-0.5">

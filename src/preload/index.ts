@@ -16,5 +16,8 @@ contextBridge.exposeInMainWorld('api', {
 
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (patch: unknown) => ipcRenderer.invoke('settings:set', patch),
-  analyseVideo: (url: string) => ipcRenderer.invoke('video:analyse', url)
+  analyseVideo: (url: string) => ipcRenderer.invoke('video:analyse', url),
+  exportSong: (name: string, json: string) => ipcRenderer.invoke('song:export', name, json),
+  importSongFile: () => ipcRenderer.invoke('song:importFile'),
+  takePendingSong: () => ipcRenderer.invoke('song:takePending')
 })

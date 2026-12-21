@@ -7,9 +7,14 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json"
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "app:mac": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir --arm64 && codesign --force --deep --sign - \"dist/mac-arm64/Geetar Practise.app\"",
+    "android:sync": "electron-vite build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../dist/Geetar-Practise.apk"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@electron-toolkit/preload": "^3.0.1",
     "@electron-toolkit/utils": "^3.0.0",
     "@google/generative-ai": "^0.24.1",
@@ -22,11 +27,12 @@
     "zustand": "^4.5.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
-    "electron": "^31.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "^24.13.3",
     "electron-vite": "^2.3.0",
     "playwright-core": "^1.61.0",
@@ -34,8 +40,8 @@
     "typescript": "^5.5.3"
   },
   "build": {
-    "appId": "com.lament-songwriter",
-    "productName": "Lament Songwriter",
+    "appId": "com.geetar-practise",
+    "productName": "Geetar Practise",
     "directories": {
       "output": "dist"
     },
@@ -46,7 +52,8 @@
       "target": "nsis"
     },
     "mac": {
-      "target": "dmg"
+      "target": "dmg",
+      "category": "public.app-category.music"
     },
     "linux": {
       "target": "AppImage"

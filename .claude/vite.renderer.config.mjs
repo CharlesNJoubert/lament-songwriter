@@ -6,6 +6,7 @@
 // from .env. Settings are read-only here. None of this ships with the app.
 import 'dotenv/config'
 import { resolve } from 'path'
+import { mkdirSync, writeFileSync } from 'fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -24,6 +25,8 @@ if (!window.api) {
     getSettings: () => fetch('/__dev/settings').then(json),
     saveSettings: () => fetch('/__dev/settings').then(json),
     openExternal: (u) => window.open(u, '_blank'),
+    exportSong: (name, json) =>
+      fetch('/__dev/export-song', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, json }) }).then(json => json.json()),
     generateLyrics: async () => {},
     onLyricsChunk: (cb) => { setTimeout(() => cb({ type: 'error', error: 'AI lyrics need the desktop app.' }), 0); return () => {} }
   }
@@ -44,6 +47,23 @@ function devBridge() {
       server.middlewares.use('/__dev/settings', (_req, res) => {
         res.setHeader('content-type', 'application/json')
         res.end(JSON.stringify({ hasGoogleKey: hasKey(), keySource: hasKey() ? 'env' : null, model: model(), defaultModel: model(), encryptionAvailable: false }))
+      })
+      // Saves an exported song under .claude/exports/ (git-ignored), same-origin only.
+      server.middlewares.use('/__dev/export-song', async (req, res) => {
+        const origin = req.headers.origin
+        if (req.method !== 'POST' || !String(req.headers['content-type'] || '').startsWith('application/json') || (origin && !['http://localhost:5174', 'http://127.0.0.1:5174'].includes(origin))) {
+          res.statusCode = 403
+          return res.end('{"ok":false}')
+        }
+        let body = ''
+        for await (const chunk of req) body += chunk
+        const { name, json } = JSON.parse(body || '{}')
+        const dir = resolve(import.meta.dirname, 'exports')
+        mkdirSync(dir, { recursive: true })
+        const path = resolve(dir, `${String(name || 'song').replace(/[^\w .-]+/g, '-')}.json`)
+        writeFileSync(path, String(json), 'utf8')
+        res.setHeader('content-type', 'application/json')
+        res.end(JSON.stringify({ ok: true, path }))
       })
       server.middlewares.use('/__dev/analyse', async (req, res) => {
         const send = (o, status = 200) => {

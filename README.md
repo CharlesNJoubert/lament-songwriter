@@ -92,6 +92,26 @@ Free tier limits: 15 requests/min · 1,500 requests/day · no credit card needed
 
 ---
 
+## Desktop app (macOS)
+
+```bash
+npm run app:mac
+```
+
+Builds `dist/mac-arm64/Geetar Practise.app` (ad-hoc signed for this Mac). Drag it into Applications. Paste your Google AI key under **Settings** in the app (the packaged app does not read `.env`).
+
+## Android app (APK)
+
+Needs Java 21 and the Android SDK (`ANDROID_HOME`, e.g. `~/Library/Android/sdk`).
+
+```bash
+JAVA_HOME=~/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home npm run android:apk
+```
+
+Produces `dist/Geetar-Practise.apk`, a debug build to install on your own phone (allow installs from that source when Android asks). The phone app calls Gemini directly; paste the key under **Settings** on the phone. Move songs between devices with **Export this song** / **Import a song file** in the song menu.
+
+---
+
 ## Type Checking
 
 ```bash

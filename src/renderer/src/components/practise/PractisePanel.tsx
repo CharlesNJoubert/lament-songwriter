@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YouTube, { YouTubeEvent } from 'react-youtube'
-import { ExternalLink, Minus, Pause, Play, Plus, Repeat, Timer, Youtube as YoutubeIcon, PenLine } from 'lucide-react'
+import { ExternalLink, Minus, Pause, Play, Plus, Repeat, Timer, Youtube as YoutubeIcon, PenLine, PanelRight, X } from 'lucide-react'
 import { buildTimeline, sectionRange } from '../../lib/timeline'
 import { FollowState, useChordFollow } from '../../lib/useChordFollow'
 import { useSongStore } from '../../store/songStore'
@@ -184,6 +184,8 @@ export default function PractisePanel() {
   )
   const [startKey, setStartKey] = useState<string | null>(null)
   const [loop, setLoop] = useState(false)
+  // Phones: the side panel opens as a full-screen sheet.
+  const [railOpen, setRailOpen] = useState(false)
   useEffect(() => setStartKey(null), [song.id])
   const clickedIndex = startKey ? events.findIndex((e) => e.key === startKey) : -1
   const sectionStart = events.findIndex((e) => e.sectionId === currentId)
@@ -298,7 +300,7 @@ export default function PractisePanel() {
     <div className="flex h-full overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Toolbar */}
-        <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-gray-800 bg-gray-950/80 px-6 py-2.5">
+        <div className="flex shrink-0 flex-nowrap items-center gap-x-5 gap-y-2 scrollbar-none overflow-x-auto border-b border-gray-800 bg-gray-950/80 px-4 py-2.5 md:flex-wrap md:px-6 [&>*]:shrink-0">
           <button
             onClick={() => setScrolling((v) => !v)}
             className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
@@ -383,7 +385,7 @@ export default function PractisePanel() {
         </div>
 
         {hasChords && (
-          <div className="flex min-h-11 shrink-0 items-center gap-4 border-b border-gray-800 bg-gray-950 px-6 py-1.5">
+          <div className="flex min-h-11 shrink-0 items-center gap-3 border-b border-gray-800 bg-gray-950 px-4 py-1.5 md:gap-4 md:px-6">
             <Readout
               state={follow.state}
               chordAt={(i) => displayChord(events[i].chord)}
@@ -393,10 +395,16 @@ export default function PractisePanel() {
               beatsPerBar={meter.stepsPerBar / meter.eighthsPerBeat}
               startLabel={sectionLabelOf(events[startIndex]?.sectionId) || 'the top'}
             />
+            <button
+              onClick={() => setRailOpen(true)}
+              className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-200 md:hidden"
+            >
+              <PanelRight size={12} /> Tools
+            </button>
             {!metro.running && (
               <button
                 onClick={metro.toggle}
-                className="ml-auto flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500"
+                className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500 md:ml-auto"
               >
                 <Play size={12} /> Play along
               </button>
@@ -404,7 +412,7 @@ export default function PractisePanel() {
             {metro.running && (
               <button
                 onClick={metro.stop}
-                className="ml-auto flex items-center gap-1.5 rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:border-gray-500"
+                className="flex items-center gap-1.5 rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:border-gray-500 md:ml-auto"
               >
                 <Pause size={12} /> Stop
               </button>
@@ -414,9 +422,9 @@ export default function PractisePanel() {
 
         {/* Sheet */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl px-6 pt-8 pb-[50vh] xl:px-8">
+          <div className="mx-auto max-w-3xl px-4 pt-6 pb-[50vh] md:px-6 md:pt-8 xl:px-8">
             <header className="mb-8">
-              <h1 className="font-serif text-4xl font-semibold leading-tight text-gray-50">{song.title || 'Untitled song'}</h1>
+              <h1 className="font-serif text-3xl font-semibold leading-tight text-gray-50 md:text-4xl">{song.title || 'Untitled song'}</h1>
               {song.artist && <p className="mt-1 text-lg text-gray-400">{song.artist}</p>}
               {song.transcribedBy && (
                 <button
@@ -500,7 +508,15 @@ export default function PractisePanel() {
       </div>
 
       {/* Rail */}
-      <aside className="w-72 shrink-0 overflow-y-auto border-l border-gray-800 bg-gray-950 xl:w-80">
+      <aside
+        className={`${railOpen ? 'fixed inset-0 z-40 block pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : 'hidden'} w-full shrink-0 overflow-y-auto border-l border-gray-800 bg-gray-950 md:static md:block md:w-72 md:pt-0 md:pb-0 xl:w-80`}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-800 bg-gray-950 px-4 py-2 md:hidden">
+          <span className="text-sm font-semibold text-gray-200">Chords, strum and scale</span>
+          <button onClick={() => setRailOpen(false)} className="rounded-md p-2 text-gray-300 hover:bg-gray-800" aria-label="Close">
+            <X size={18} />
+          </button>
+        </div>
         {videoId && (
           <div className="border-b border-gray-800 p-4">
             <div className="relative aspect-video overflow-hidden rounded-lg bg-black">

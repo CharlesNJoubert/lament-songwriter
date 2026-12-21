@@ -18,9 +18,9 @@ export default function VideosPanel() {
   }
 
   return (
-    <div className="h-full flex overflow-hidden">
+    <div className="flex h-full flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       {/* Sidebar: search + playlist */}
-      <div className="w-80 bg-gray-950 border-r border-gray-800 p-4 flex flex-col gap-4 overflow-y-auto">
+      <div className="flex w-full shrink-0 flex-col gap-4 border-b border-gray-800 bg-gray-950 p-4 md:w-80 md:overflow-y-auto md:border-r md:border-b-0">
         <div>
           <h1 className="text-lg font-bold text-gray-100 mb-1">Tutorial Videos</h1>
           <p className="text-xs text-gray-400">

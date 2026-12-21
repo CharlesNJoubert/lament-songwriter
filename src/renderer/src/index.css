@@ -74,6 +74,14 @@
     background: var(--color-gray-600);
   }
 
+  /* Swipeable rows (phone toolbar and tab bar) don't need a visible scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
