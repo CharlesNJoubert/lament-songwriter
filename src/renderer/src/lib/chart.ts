@@ -28,7 +28,8 @@ function sectionLabel(line: string): string | null {
   const t = line.trim()
   const bracket = /^\[([^\]]+)\]$/.exec(t)
   if (bracket && !isChord(bracket[1])) return bracket[1].trim()
-  const colon = /^([A-Za-z][A-Za-z0-9 \-']{0,28}):$/.exec(t)
+  // Allows labels like "Verse 4 (The Turn):" or "Chorus 2 & Outro:".
+  const colon = /^([A-Za-z][A-Za-z0-9 \-'()&/.,]{0,40}):$/.exec(t)
   if (colon) return colon[1].trim()
   return null
 }

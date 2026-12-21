@@ -398,6 +398,63 @@ export function createBlankSong(id: string): SongData {
   }
 }
 
+/** The List's lyrics before chords were written into them (for migration). */
+export const LEGACY_THE_LIST_LYRICS = `The List
+
+Verse 1:
+Woke up already tired of the day
+The coffee's cold, the inbox won't behave
+Someone parked across my drive again
+And I have not even started yet
+
+Verse 2:
+The dog got sick across the kitchen floor
+The bank called twice, I didn't answer for
+A reason I can't name out loud
+The house still feels too quiet now
+
+Verse 3:
+And underneath the parking and the post
+Is the one thing I keep counting most
+The empty chair, the unmade bed
+The prayers I start and leave unsaid
+
+Verse 4 (The Turn):
+So I wrote it down and read it back to you
+The whole ridiculous and aching list
+And somewhere round the cold coffee
+I caught myself, I almost laughed
+It didn't fix a single thing
+But it loosened how it held`
+
+export const THE_LIST_LYRICS = `The List
+
+Verse 1:
+[Am]Woke up already tired of the day
+The [Fmaj7]coffee's cold, the inbox won't behave
+[C]Someone parked across my drive again
+And [G]I have not even started yet
+
+Verse 2:
+The [Am]dog got sick across the kitchen floor
+The [Fmaj7]bank called twice, I didn't answer for
+A [C]reason I can't name out loud
+The [G]house still feels too quiet now
+
+Verse 3:
+And [Am]underneath the parking and the post
+Is the [Fmaj7]one thing I keep counting most
+The [Am]empty chair, the unmade bed
+The [Em]prayers I start and leave unsaid
+
+Verse 4 (The Turn):
+So I [Fmaj7]wrote it down and read it back to you
+The [C]whole ridiculous and aching list
+And [G]somewhere round the cold coffee
+I [Am]caught myself, I almost laughed
+It [Fmaj7]didn't fix a single [C]thing
+But it [G]loosened how it [Am]held`
+
 export const THE_LIST_SONG: SongData = {
   id: 'the-list',
   title: 'The List',
@@ -647,33 +704,7 @@ export const THE_LIST_SONG: SongData = {
       ]
     }
   ],
-  lyrics: `The List
-
-Verse 1:
-Woke up already tired of the day
-The coffee's cold, the inbox won't behave
-Someone parked across my drive again
-And I have not even started yet
-
-Verse 2:
-The dog got sick across the kitchen floor
-The bank called twice, I didn't answer for
-A reason I can't name out loud
-The house still feels too quiet now
-
-Verse 3:
-And underneath the parking and the post
-Is the one thing I keep counting most
-The empty chair, the unmade bed
-The prayers I start and leave unsaid
-
-Verse 4 (The Turn):
-So I wrote it down and read it back to you
-The whole ridiculous and aching list
-And somewhere round the cold coffee
-I caught myself, I almost laughed
-It didn't fix a single thing
-But it loosened how it held`
+  lyrics: THE_LIST_LYRICS
 }
 
 export const SUGGESTED_SEARCHES = [

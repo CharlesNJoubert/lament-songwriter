@@ -4,6 +4,8 @@ import { SongData, PanelId, StrummingPattern } from '../types/song'
 import {
   DEFAULT_SONG,
   THE_LIST_SONG,
+  THE_LIST_LYRICS,
+  LEGACY_THE_LIST_LYRICS,
   DEFAULT_LYRICS,
   LEGACY_DEFAULT_LYRICS,
   CHORUS_PATTERN,
@@ -124,7 +126,7 @@ export const useSongStore = create<SongStore>()(
     }),
     {
       name: 'lament-songs',
-      version: 3,
+      version: 4,
       partialize: (state) => ({ songs: state.songs, activeSongId: state.activeSongId }),
       migrate: (persisted, version) => {
         const state = persisted as { songs?: SongData[]; activeSongId?: string }
@@ -151,6 +153,13 @@ export const useSongStore = create<SongStore>()(
             )
             return { ...s, lyrics, strummingPatterns }
           })
+        }
+
+        // → v4: write chords into The List's lyrics (only if never edited).
+        if (version < 4) {
+          songs = songs.map((s) =>
+            s.id === THE_LIST_SONG.id && s.lyrics === LEGACY_THE_LIST_LYRICS ? { ...s, lyrics: THE_LIST_LYRICS } : s
+          )
         }
 
         return { ...state, songs } as SongStore
