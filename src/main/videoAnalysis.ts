@@ -51,7 +51,10 @@ const schema: ResponseSchema = {
       description:
         'The full song as a chord chart. Each section starts with a line like "Verse 1:" or "Chorus:". ' +
         'Lyric lines carry chords in square brackets placed immediately before the syllable where the chord changes, ' +
-        'e.g. "[Em]Come all you [D]weary". Instrumental lines are only chords, e.g. "[Em] [D] [C] [G/B]".'
+        'e.g. "[Em]Come all you [D]weary". Instrumental lines are only chords, e.g. "[Em] [D] [C] [G/B]". ' +
+        'Every chord is assumed to last exactly one bar. When a chord lasts longer or shorter, add its length in beats ' +
+        'after a colon, e.g. "[Em:2]" for two beats or "[D:8]" for two bars of 4/4, so the chart can be played along ' +
+        'with a metronome bar for bar. Write each bar of a repeated chord as its own marker or give its full length.'
     },
     strummingPatterns: {
       type: S.ARRAY,

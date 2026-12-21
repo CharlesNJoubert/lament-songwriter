@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YouTube, { YouTubeEvent } from 'react-youtube'
-import { ExternalLink, Minus, Pause, Play, Plus, Timer, Youtube as YoutubeIcon, PenLine } from 'lucide-react'
+import { ExternalLink, Minus, Pause, Play, Plus, Repeat, Timer, Youtube as YoutubeIcon, PenLine } from 'lucide-react'
+import { buildTimeline, sectionRange } from '../../lib/timeline'
+import { FollowState, useChordFollow } from '../../lib/useChordFollow'
 import { useSongStore } from '../../store/songStore'
 import { usePracticeStore, useSongPractice } from '../../store/practiceStore'
 import { useUIStore } from '../../store/uiStore'
@@ -66,6 +68,58 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 const signed = (v: number) => (v > 0 ? `+${v}` : String(v))
 
+function BeatDots({ total, filled }: { total: number; filled: number }) {
+  return (
+    <span className="flex items-center gap-1" aria-hidden>
+      {Array.from({ length: total }).map((_, i) => (
+        <span
+          key={i}
+          className={`h-2 w-2 rounded-full transition-colors duration-75 ${i < filled ? 'bg-indigo-400' : 'bg-gray-700'}`}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** Live "now / next" chord with the beats it has left, or the count-in. */
+function Readout({
+  state,
+  chordAt,
+  nextChord,
+  lenOf,
+  eighthsPerBeat,
+  beatsPerBar,
+  startLabel
+}: {
+  state: FollowState
+  chordAt: (i: number) => string
+  nextChord?: string
+  lenOf: (i: number) => number
+  eighthsPerBeat: number
+  beatsPerBar: number
+  startLabel: string
+}) {
+  if (state.kind === 'idle')
+    return <span className="text-xs text-gray-500">Starts at {startLabel}. Click a chord to start there.</span>
+  if (state.kind === 'ended') return <span className="text-sm text-gray-300">End of song</span>
+  if (state.kind === 'count-in')
+    return (
+      <span className="flex items-center gap-2 text-sm text-gray-200" aria-live="polite">
+        Count-in <BeatDots total={beatsPerBar} filled={Math.floor(state.beat / eighthsPerBeat) + 1} />
+      </span>
+    )
+  const beats = Math.max(1, Math.round(lenOf(state.index) / eighthsPerBeat))
+  return (
+    <span className="flex items-center gap-3">
+      <span className="min-w-12 rounded-md bg-indigo-400 px-2 py-0.5 text-center text-lg font-bold text-gray-950">
+        {chordAt(state.index)}
+      </span>
+      <BeatDots total={Math.min(beats, 12)} filled={Math.min(12, Math.floor(state.into / eighthsPerBeat) + 1)} />
+      {nextChord && <span className="text-sm text-gray-400">then <span className="font-semibold text-indigo-200">{nextChord}</span></span>}
+    </span>
+  )
+}
+
 export default function PractisePanel() {
   const song = useSongStore((s) => s.song)
   const setActivePanel = useSongStore((s) => s.setActivePanel)
@@ -120,13 +174,70 @@ export default function PractisePanel() {
     return () => root.removeEventListener('scroll', onScroll)
   }, [sections])
 
-  const currentLabel = sections.find((s) => s.id === currentId)?.label ?? ''
+  // ── Autoscroll ── (declared before the chord follow, which turns it off)
+  const [scrolling, setScrolling] = useState(false)
+
+  // ── Chord follow: the chart moves with the metronome ──
+  const events = useMemo(
+    () => buildTimeline(sections, meter.stepsPerBar, meter.eighthsPerBeat),
+    [sections, meter.stepsPerBar, meter.eighthsPerBeat]
+  )
+  const [startKey, setStartKey] = useState<string | null>(null)
+  const [loop, setLoop] = useState(false)
+  useEffect(() => setStartKey(null), [song.id])
+  const clickedIndex = startKey ? events.findIndex((e) => e.key === startKey) : -1
+  const sectionStart = events.findIndex((e) => e.sectionId === currentId)
+  const startIndex = clickedIndex >= 0 ? clickedIndex : Math.max(0, sectionStart)
+  const follow = useChordFollow({
+    events,
+    running: metro.running,
+    step: metro.step,
+    bar: metro.bar,
+    stepsPerBar: meter.stepsPerBar,
+    startIndex,
+    loop,
+    onEnd: metro.stop
+  })
+  const playingIndex = follow.state.kind === 'playing' ? follow.state.index : -1
+  const activeEvent = events[playingIndex]
+  let nextIndex = playingIndex >= 0 ? playingIndex + 1 : -1
+  if (loop && playingIndex >= 0) {
+    const [a, b] = sectionRange(events, playingIndex)
+    if (playingIndex === b) nextIndex = a
+  }
+  const nextEvent = events[nextIndex]
+  const onChordClick = (key: string) => {
+    setStartKey(key)
+    const i = events.findIndex((e) => e.key === key)
+    if (metro.running && i >= 0) follow.jumpTo(i)
+  }
+
+  // Keep the sounding chord in view (or the start chord during the count-in).
+  const followKey = activeEvent?.key ?? (follow.state.kind === 'count-in' ? events[startIndex]?.key : undefined)
+  useEffect(() => {
+    const root = scrollRef.current
+    if (!followKey || !root) return
+    const el = sheetRef.current?.querySelector<HTMLElement>(`[data-chord="${followKey}"]`)
+    if (!el) return
+    const box = root.getBoundingClientRect()
+    const top = el.getBoundingClientRect().top - box.top
+    if (top < box.height * 0.18 || top > box.height * 0.55)
+      root.scrollTo({ top: root.scrollTop + top - box.height * 0.3, behavior: 'smooth' })
+  }, [followKey])
+
+  // Starting the metronome hands scrolling over to the chord follow.
+  useEffect(() => {
+    if (metro.running) setScrolling(false)
+  }, [metro.running])
+
+  const sectionLabelOf = (id?: string) => sections.find((s) => s.id === id)?.label ?? ''
+  // While playing, the section being played decides the strum and picking.
+  const currentLabel = activeEvent ? sectionLabelOf(activeEvent.sectionId) : sectionLabelOf(currentId ?? undefined)
   const autoPattern = patternForSection(song.strummingPatterns, currentLabel)
   const pattern =
     song.strummingPatterns.find((p) => p.name === practice.pattern) ?? autoPattern ?? song.strummingPatterns[0]
 
   // ── Autoscroll ──
-  const [scrolling, setScrolling] = useState(false)
   useEffect(() => {
     if (!scrolling) return
     const el = scrollRef.current
@@ -214,6 +325,16 @@ export default function PractisePanel() {
             <Timer size={15} />
             <span className="tabular-nums">{bpm} bpm</span>
           </button>
+          <button
+            onClick={() => setLoop((v) => !v)}
+            aria-pressed={loop}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+              loop ? 'border-indigo-400 bg-indigo-500/20 text-indigo-100' : 'border-gray-700 text-gray-300 hover:border-gray-500'
+            }`}
+            title="Repeat the section you start in"
+          >
+            <Repeat size={14} /> Loop section
+          </button>
           <Stepper
             label="Tempo"
             value={practice.tempoPct / 5}
@@ -260,6 +381,36 @@ export default function PractisePanel() {
           </div>
           <Stepper label="Text" value={prefs.fontSize} min={14} max={30} onChange={(v) => prefs.set({ fontSize: v })} />
         </div>
+
+        {hasChords && (
+          <div className="flex min-h-11 shrink-0 items-center gap-4 border-b border-gray-800 bg-gray-950 px-6 py-1.5">
+            <Readout
+              state={follow.state}
+              chordAt={(i) => displayChord(events[i].chord)}
+              nextChord={nextEvent ? displayChord(nextEvent.chord) : undefined}
+              lenOf={(i) => events[i].len}
+              eighthsPerBeat={meter.eighthsPerBeat}
+              beatsPerBar={meter.stepsPerBar / meter.eighthsPerBeat}
+              startLabel={sectionLabelOf(events[startIndex]?.sectionId) || 'the top'}
+            />
+            {!metro.running && (
+              <button
+                onClick={metro.toggle}
+                className="ml-auto flex items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500"
+              >
+                <Play size={12} /> Play along
+              </button>
+            )}
+            {metro.running && (
+              <button
+                onClick={metro.stop}
+                className="ml-auto flex items-center gap-1.5 rounded-full border border-gray-700 px-3 py-1 text-xs text-gray-200 hover:border-gray-500"
+              >
+                <Pause size={12} /> Stop
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Sheet */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
@@ -312,6 +463,8 @@ export default function PractisePanel() {
                 currentId={currentId}
                 sectionTimes={videoId ? song.sectionTimes : undefined}
                 onSeek={videoId ? seek : undefined}
+                marks={{ active: activeEvent?.key, next: nextEvent?.key, start: events[startIndex]?.key }}
+                onChordClick={onChordClick}
               />
             ) : (
               <div className="rounded-xl border border-dashed border-gray-700 p-8">
@@ -427,6 +580,7 @@ export default function PractisePanel() {
               step={metro.step}
               bar={metro.bar}
               running={metro.running}
+              chord={activeEvent?.chord}
               shifted={shapeShift !== 0}
             />
           </div>

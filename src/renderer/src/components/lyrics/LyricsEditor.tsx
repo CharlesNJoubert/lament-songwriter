@@ -13,7 +13,7 @@ export default function LyricsEditor() {
           Lyrics
         </span>
         <span className="text-xs text-gray-600">
-          {lyrics.split('\n').length} lines · {words} words · chords in [brackets] show in Practise
+          {lyrics.split('\n').length} lines · {words} words · [Em] lasts a bar, [Em:2] two beats
         </span>
       </div>
       <textarea
