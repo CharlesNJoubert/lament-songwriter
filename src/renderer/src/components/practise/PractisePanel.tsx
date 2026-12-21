@@ -8,6 +8,7 @@ import { chordsInChart, parseChart, timeForSection } from '../../lib/chart'
 import { getChordDef, powerChord, simplifyChord, transposeChord, transposeKey } from '../../lib/chords'
 import { ChordStyle } from '../../store/practiceStore'
 import ScaleCard from './ScaleCard'
+import PickingCard from './PickingCard'
 import { tuningOffsets } from '../../lib/importSong'
 import { meterFor, patternForSection } from '../../lib/rhythm'
 import { useMetronome } from '../../lib/useMetronome'
@@ -408,6 +409,19 @@ export default function PractisePanel() {
                 : 'Start the metronome to see each strum light up in time.'}{' '}
               Slow the tempo until it feels easy, then raise it.
             </p>
+          </div>
+        )}
+
+        {song.measures.some((m) => m.tabNotes.length > 0) && (
+          <div className="border-b border-gray-800 p-4">
+            <PickingCard
+              measures={song.measures}
+              sectionLabel={currentLabel}
+              step={metro.step}
+              bar={metro.bar}
+              running={metro.running}
+              shifted={shapeShift !== 0}
+            />
           </div>
         )}
 

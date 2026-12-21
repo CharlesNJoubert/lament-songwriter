@@ -10,6 +10,8 @@ export function useMetronome(bpm: number, timeSignature: [number, number], subdi
   const [running, setRunning] = useState(false)
   // Eighth-note position in the bar, -1 when stopped.
   const [step, setStep] = useState(-1)
+  // Bars started since the metronome was switched on (1 = first bar).
+  const [bar, setBar] = useState(0)
 
   const ctxRef = useRef<AudioContext | null>(null)
   const timerRef = useRef<number | null>(null)
@@ -41,6 +43,7 @@ export function useMetronome(bpm: number, timeSignature: [number, number], subdi
     queueRef.current = []
     setRunning(false)
     setStep(-1)
+    setBar(0)
   }, [])
 
   const start = useCallback(() => {
@@ -68,7 +71,10 @@ export function useMetronome(bpm: number, timeSignature: [number, number], subdi
       const q = queueRef.current
       let current: number | null = null
       while (q.length && q[0].time <= ctx.currentTime) current = q.shift()!.step
-      if (current !== null) setStep(current)
+      if (current !== null) {
+        setStep(current)
+        if (current === 0) setBar((b) => b + 1)
+      }
       rafRef.current = requestAnimationFrame(draw)
     }
 
@@ -82,5 +88,5 @@ export function useMetronome(bpm: number, timeSignature: [number, number], subdi
 
   useEffect(() => stop, [stop])
 
-  return { running, step, toggle, stop }
+  return { running, step, bar, toggle, stop }
 }
