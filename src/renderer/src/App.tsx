@@ -31,7 +31,7 @@ export default function App() {
   }, [addSong])
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-gray-900 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-gray-100">
+    <div className="flex h-screen flex-col overflow-hidden safe-top safe-bottom bg-gray-900 text-gray-100">
       {/* Title bar drag region */}
       <div
         className={`flex items-center h-9 bg-gray-950 border-b border-gray-800 shrink-0 select-none gap-3 ${

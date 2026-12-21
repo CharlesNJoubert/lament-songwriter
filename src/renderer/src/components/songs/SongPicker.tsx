@@ -24,8 +24,12 @@ export default function SongPicker() {
     setTimeout(() => setNote(''), 3500)
   }
   const onExport = async () => {
-    const where = await exportSong(song)
-    if (where) flash(`Saved ${where}`)
+    try {
+      const done = await exportSong(song)
+      if (done) flash(done)
+    } catch (err) {
+      flash(err instanceof Error ? `Could not export: ${err.message}` : 'Could not export this song.')
+    }
   }
   const onImportFile = async () => {
     const text = await pickSongFile()

@@ -509,7 +509,7 @@ export default function PractisePanel() {
 
       {/* Rail */}
       <aside
-        className={`${railOpen ? 'fixed inset-0 z-40 block pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : 'hidden'} w-full shrink-0 overflow-y-auto border-l border-gray-800 bg-gray-950 md:static md:block md:w-72 md:pt-0 md:pb-0 xl:w-80`}
+        className={`${railOpen ? 'safe-top safe-bottom fixed inset-0 z-40 block' : 'hidden'} w-full shrink-0 overflow-y-auto border-l border-gray-800 bg-gray-950 md:static md:block md:w-72 md:pt-0 md:pb-0 xl:w-80`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-800 bg-gray-950 px-4 py-2 md:hidden">
           <span className="text-sm font-semibold text-gray-200">Chords, strum and scale</span>

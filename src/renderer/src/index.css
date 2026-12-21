@@ -38,6 +38,18 @@
   --color-purple-400: #8fb0c4;
 }
 
+/*
+ * Space for the phone's status bar and gesture area. Capacitor's SystemBars
+ * sets --safe-area-inset-* on Android (and pads the WebView itself on older
+ * WebViews); env() covers browsers. Both are 0 on desktop.
+ */
+@utility safe-top {
+  padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+}
+@utility safe-bottom {
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 @layer base {
   html,
   body,
