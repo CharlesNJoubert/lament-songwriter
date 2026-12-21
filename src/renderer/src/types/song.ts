@@ -1,4 +1,4 @@
-export type PanelId = 'tabs' | 'sheet' | 'chords' | 'strumming' | 'videos' | 'lyrics' | 'theory' | 'fingerpicking'
+export type PanelId = 'practise' | 'settings' | 'tabs' | 'sheet' | 'chords' | 'strumming' | 'videos' | 'lyrics' | 'theory' | 'fingerpicking'
 
 export interface SongData {
   id: string
@@ -11,6 +11,18 @@ export interface SongData {
   strummingPatterns: StrummingPattern[]
   lyrics: string
   videoIds: string[]
+  /** Optional details, filled in when a song is imported from a video. */
+  artist?: string
+  capo?: number
+  tuning?: string
+  difficulty?: string
+  notes?: string
+  /** Section name → start time in seconds within videoIds[0]. */
+  sectionTimes?: Record<string, number>
+  /** Chord name → exact shape from the video, low E to high e, e.g. "x5400x". */
+  voicings?: Record<string, string>
+  /** How the song was imported, e.g. "gemini-flash-latest". */
+  transcribedBy?: string
 }
 
 export interface Measure {

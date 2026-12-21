@@ -1,5 +1,8 @@
 import { useSongStore } from '../../store/songStore'
 import { CHORD_LIBRARY } from '../../data/chordLibrary'
+import { getChordDef } from '../../lib/chords'
+import { chordsInChart, parseChart } from '../../lib/chart'
+import { useMemo } from 'react'
 import { ELECTRIC_VOICINGS } from '../../data/theoryData'
 import ChordCard from './ChordCard'
 import ChordDiagram from './ChordDiagram'
@@ -7,10 +10,16 @@ import ChordDiagram from './ChordDiagram'
 export default function ChordsPanel() {
   const selectedChord = useSongStore((s) => s.selectedChord)
   const setSelectedChord = useSongStore((s) => s.setSelectedChord)
-  const chordProgression = useSongStore((s) => s.song.chordProgression)
+  const progression = useSongStore((s) => s.song.chordProgression)
+  const lyrics = useSongStore((s) => s.song.lyrics)
+  const voicings = useSongStore((s) => s.song.voicings)
+  const chordProgression = useMemo(() => {
+    const fromChart = chordsInChart(parseChart(lyrics))
+    return fromChart.length ? fromChart : progression
+  }, [lyrics, progression])
   const electricSwap = ELECTRIC_VOICINGS.find((v) => v.openChord === selectedChord)
 
-  const selected = CHORD_LIBRARY[selectedChord]
+  const selected = getChordDef(selectedChord, voicings)
 
   return (
     <div className="h-full flex overflow-hidden">
@@ -25,11 +34,11 @@ export default function ChordsPanel() {
 
         <div className="mb-4">
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
-            Song Progression
+            Chords in this song
           </h2>
           <div className="grid grid-cols-4 gap-3 mb-6">
             {chordProgression.map((chordName, i) => {
-              const def = CHORD_LIBRARY[chordName]
+              const def = getChordDef(chordName, voicings)
               if (!def) return null
               return (
                 <ChordCard

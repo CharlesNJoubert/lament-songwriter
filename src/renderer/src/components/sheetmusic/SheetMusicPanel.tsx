@@ -37,7 +37,7 @@ export default function SheetMusicPanel() {
 
       <div className="mt-4 bg-gray-800 rounded-xl p-4">
         <p className="text-xs text-gray-500 leading-relaxed">
-          Standard notation for {song.title}. Section labels appear above each group of measures in indigo.
+          Standard notation for {song.title}. Section names appear above each group of bars.
         </p>
       </div>
     </div>

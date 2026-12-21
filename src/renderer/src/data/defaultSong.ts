@@ -1,4 +1,80 @@
-import { SongData } from '../types/song'
+import { SongData, StrummingPattern } from '../types/song'
+
+/** Lyrics of the bundled song before chords were written into them (for migration). */
+export const LEGACY_DEFAULT_LYRICS = `How Long (Psalm 13)
+
+Verse 1:
+How long will you forget me, Lord
+How long will you hide your face
+I'm wrestling with my own thoughts
+Sorrow fills my days
+
+Verse 2:
+How long will my enemy
+Stand over me and win
+A kingdom set against one man
+And they're laughing at my trembling
+
+Chorus:
+So look on me and answer
+Light the darkness in my eyes
+Before I close them in the dark
+Before the morning I don't rise
+
+Verse 3:
+I never got the reason
+Why the dark has lasted long
+But I have trusted in your love
+So I will sing the only song I know
+
+Outro:
+He has been good to me
+He has been good to me`
+
+export const DEFAULT_LYRICS = `How Long (Psalm 13)
+
+Verse 1:
+[Em]How long will you for[Cmaj7]get me, Lord
+[G]How long will you [D/F#]hide your face
+[Em]I'm wrestling with my [Cmaj7]own thoughts
+[G]Sorrow fills my [D/F#]days
+
+Verse 2:
+[Em]How long will my [Cmaj7]enemy
+[G]Stand over me and [D/F#]win
+[Em]A kingdom set a[Cmaj7]gainst one man
+[G]And they're laughing at my [D/F#]trembling
+
+Chorus:
+[G]So look on me and [D]answer
+[Em]Light the darkness [C]in my eyes
+[G]Before I close them [D]in the dark
+[Em]Before the morning [C]I don't rise
+
+Verse 3:
+[Em]I never got the [Cmaj7]reason
+[G]Why the dark has [D/F#]lasted long
+[Em]But I have trusted [Cmaj7]in your love
+[G]So I will sing the only [D/F#]song I know
+
+Outro:
+[Am]He has been [B7]good to [Em]me
+[Am]He has been [B7]good to [Em]me`
+
+/** D – D U – U D U: eight eighth-notes, with rests on the "&" of 1 and on beat 3. */
+export const CHORUS_PATTERN: StrummingPattern = {
+  name: 'D DU UDU (Chorus)',
+  beats: [
+    { subdivision: '8', direction: 'down', accent: 'accent' },
+    { subdivision: '8', direction: 'rest', accent: 'normal' },
+    { subdivision: '8', direction: 'down', accent: 'normal' },
+    { subdivision: '8', direction: 'up', accent: 'normal' },
+    { subdivision: '8', direction: 'rest', accent: 'normal' },
+    { subdivision: '8', direction: 'up', accent: 'normal' },
+    { subdivision: '8', direction: 'down', accent: 'accent' },
+    { subdivision: '8', direction: 'up', accent: 'normal' }
+  ]
+}
 
 export const DEFAULT_SONG: SongData = {
   id: 'default',
@@ -227,16 +303,8 @@ export const DEFAULT_SONG: SongData = {
       ]
     },
     {
-      name: 'D DU UDU (Chorus)',
-      beats: [
-        { subdivision: '8', direction: 'down', accent: 'accent' },
-        { subdivision: '8', direction: 'muted', accent: 'normal' },
-        { subdivision: '8', direction: 'down', accent: 'normal' },
-        { subdivision: '8', direction: 'up', accent: 'normal' },
-        { subdivision: '8', direction: 'up', accent: 'normal' },
-        { subdivision: '8', direction: 'down', accent: 'normal' },
-        { subdivision: '8', direction: 'up', accent: 'accent' }
-      ]
+      name: CHORUS_PATTERN.name,
+      beats: CHORUS_PATTERN.beats
     },
     {
       name: 'Slow Lament (D — DU)',
@@ -259,35 +327,7 @@ export const DEFAULT_SONG: SongData = {
       ]
     }
   ],
-  lyrics: `How Long (Psalm 13)
-
-Verse 1:
-How long will you forget me, Lord
-How long will you hide your face
-I'm wrestling with my own thoughts
-Sorrow fills my days
-
-Verse 2:
-How long will my enemy
-Stand over me and win
-A kingdom set against one man
-And they're laughing at my trembling
-
-Chorus:
-So look on me and answer
-Light the darkness in my eyes
-Before I close them in the dark
-Before the morning I don't rise
-
-Verse 3:
-I never got the reason
-Why the dark has lasted long
-But I have trusted in your love
-So I will sing the only song I know
-
-Outro:
-He has been good to me
-He has been good to me`
+  lyrics: DEFAULT_LYRICS
 }
 
 export function createBlankSong(id: string): SongData {
@@ -357,6 +397,63 @@ export function createBlankSong(id: string): SongData {
     lyrics: ''
   }
 }
+
+/** The List's lyrics before chords were written into them (for migration). */
+export const LEGACY_THE_LIST_LYRICS = `The List
+
+Verse 1:
+Woke up already tired of the day
+The coffee's cold, the inbox won't behave
+Someone parked across my drive again
+And I have not even started yet
+
+Verse 2:
+The dog got sick across the kitchen floor
+The bank called twice, I didn't answer for
+A reason I can't name out loud
+The house still feels too quiet now
+
+Verse 3:
+And underneath the parking and the post
+Is the one thing I keep counting most
+The empty chair, the unmade bed
+The prayers I start and leave unsaid
+
+Verse 4 (The Turn):
+So I wrote it down and read it back to you
+The whole ridiculous and aching list
+And somewhere round the cold coffee
+I caught myself, I almost laughed
+It didn't fix a single thing
+But it loosened how it held`
+
+export const THE_LIST_LYRICS = `The List
+
+Verse 1:
+[Am]Woke up already tired of the day
+The [Fmaj7]coffee's cold, the inbox won't behave
+[C]Someone parked across my drive again
+And [G]I have not even started yet
+
+Verse 2:
+The [Am]dog got sick across the kitchen floor
+The [Fmaj7]bank called twice, I didn't answer for
+A [C]reason I can't name out loud
+The [G]house still feels too quiet now
+
+Verse 3:
+And [Am]underneath the parking and the post
+Is the [Fmaj7]one thing I keep counting most
+The [Am]empty chair, the unmade bed
+The [Em]prayers I start and leave unsaid
+
+Verse 4 (The Turn):
+So I [Fmaj7]wrote it down and read it back to you
+The [C]whole ridiculous and aching list
+And [G]somewhere round the cold coffee
+I [Am]caught myself, I almost laughed
+It [Fmaj7]didn't fix a single [C]thing
+But it [G]loosened how it [Am]held`
 
 export const THE_LIST_SONG: SongData = {
   id: 'the-list',
@@ -607,33 +704,7 @@ export const THE_LIST_SONG: SongData = {
       ]
     }
   ],
-  lyrics: `The List
-
-Verse 1:
-Woke up already tired of the day
-The coffee's cold, the inbox won't behave
-Someone parked across my drive again
-And I have not even started yet
-
-Verse 2:
-The dog got sick across the kitchen floor
-The bank called twice, I didn't answer for
-A reason I can't name out loud
-The house still feels too quiet now
-
-Verse 3:
-And underneath the parking and the post
-Is the one thing I keep counting most
-The empty chair, the unmade bed
-The prayers I start and leave unsaid
-
-Verse 4 (The Turn):
-So I wrote it down and read it back to you
-The whole ridiculous and aching list
-And somewhere round the cold coffee
-I caught myself, I almost laughed
-It didn't fix a single thing
-But it loosened how it held`
+  lyrics: THE_LIST_LYRICS
 }
 
 export const SUGGESTED_SEARCHES = [

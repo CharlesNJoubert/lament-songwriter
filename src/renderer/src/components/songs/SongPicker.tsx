@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus, Copy, Trash2, Music } from 'lucide-react'
+import { ChevronDown, Plus, Copy, Trash2, Music, Youtube } from 'lucide-react'
+import { useUIStore } from '../../store/uiStore'
 import { useSongStore } from '../../store/songStore'
 
 export default function SongPicker() {
@@ -12,6 +13,7 @@ export default function SongPicker() {
   const createSong = useSongStore((s) => s.createSong)
   const duplicateSong = useSongStore((s) => s.duplicateSong)
   const deleteSong = useSongStore((s) => s.deleteSong)
+  const openImport = useUIStore((s) => s.openImport)
 
   useEffect(() => {
     function onOutside(e: MouseEvent) {
@@ -45,6 +47,13 @@ export default function SongPicker() {
               <Plus size={14} />
               New song
             </button>
+            <button
+              onClick={() => { openImport(); setOpen(false) }}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-indigo-300 hover:bg-indigo-900/40 transition-colors"
+            >
+              <Youtube size={14} />
+              New song from a YouTube lesson
+            </button>
           </div>
 
           <div className="max-h-64 overflow-y-auto p-2 space-y-0.5">
@@ -63,6 +72,7 @@ export default function SongPicker() {
                   >
                     {isActive && <span className="text-indigo-400 mr-1">▶</span>}
                     {s.title}
+                    {s.artist && <span className="text-gray-500"> · {s.artist}</span>}
                   </button>
                   <button
                     onClick={() => { duplicateSong(s.id); setOpen(false) }}

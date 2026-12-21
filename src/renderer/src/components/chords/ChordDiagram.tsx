@@ -40,7 +40,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
           y={MARGIN_TOP - 4}
           width={(NUM_STRINGS - 1) * STRING_SPACING + 2}
           height={4}
-          fill="#e5e7eb"
+          fill="var(--color-gray-200)"
           rx={1}
         />
       ) : (
@@ -48,7 +48,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
           x={MARGIN_LEFT - 14}
           y={MARGIN_TOP + FRET_SPACING / 2 + 4}
           fontSize={9}
-          fill="#9ca3af"
+          fill="var(--color-gray-400)"
           textAnchor="middle"
         >
           {chord.baseFret}fr
@@ -63,7 +63,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
           y1={MARGIN_TOP + i * FRET_SPACING}
           x2={MARGIN_LEFT + (NUM_STRINGS - 1) * STRING_SPACING}
           y2={MARGIN_TOP + i * FRET_SPACING}
-          stroke="#4b5563"
+          stroke="var(--color-gray-600)"
           strokeWidth={i === 0 ? 1.5 : 0.8}
         />
       ))}
@@ -76,7 +76,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
           y1={MARGIN_TOP}
           x2={MARGIN_LEFT + i * STRING_SPACING}
           y2={MARGIN_TOP + NUM_FRETS * FRET_SPACING}
-          stroke="#4b5563"
+          stroke="var(--color-gray-600)"
           strokeWidth={0.8}
         />
       ))}
@@ -87,14 +87,14 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
         const maxStr = Math.max(...barreStrings.map((f) => f.string))
         const x1 = MARGIN_LEFT + (NUM_STRINGS - maxStr) * STRING_SPACING
         const x2 = MARGIN_LEFT + (NUM_STRINGS - minStr) * STRING_SPACING
-        const y = MARGIN_TOP + (chord.barre - 1) * FRET_SPACING + FRET_SPACING / 2
+        const y = MARGIN_TOP + (chord.barre - chord.baseFret) * FRET_SPACING + FRET_SPACING / 2
         return (
           <rect
             x={x1 - DOT_RADIUS}
             y={y - DOT_RADIUS}
             width={x2 - x1 + DOT_RADIUS * 2}
             height={DOT_RADIUS * 2}
-            fill="#6366f1"
+            fill="var(--color-indigo-500)"
             rx={DOT_RADIUS}
           />
         )
@@ -111,7 +111,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
               x={sx}
               y={MARGIN_TOP - 10}
               fontSize={10}
-              fill="#ef4444"
+              fill="#e0735a"
               textAnchor="middle"
               fontWeight="bold"
             >
@@ -128,7 +128,7 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
               cy={MARGIN_TOP - 10}
               r={4}
               fill="none"
-              stroke="#6b7280"
+              stroke="var(--color-gray-400)"
               strokeWidth={1.5}
             />
           )
@@ -139,13 +139,13 @@ export default function ChordDiagram({ chord, size = 1 }: Props) {
         if (chord.barre && f.fret === chord.barre && f.finger === 1) return null
         return (
           <g key={idx}>
-            <circle cx={sx} cy={cy} r={DOT_RADIUS} fill="#6366f1" />
+            <circle cx={sx} cy={cy} r={DOT_RADIUS} fill="var(--color-indigo-500)" />
             {f.finger > 0 && (
               <text
                 x={sx}
                 y={cy + 3.5}
                 fontSize={7}
-                fill="white"
+                fill="var(--color-gray-950)"
                 textAnchor="middle"
               >
                 {f.finger}

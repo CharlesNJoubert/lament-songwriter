@@ -28,9 +28,9 @@ function buildRows(measures: Measure[]): Row[] {
 }
 
 const MEASURE_W = 240
-const STAVE_H = 90
-const LABEL_H = 22
-const ROW_GAP = 16
+const STAVE_H = 130 // TabStave reserves ~50px above its top line
+const LABEL_H = 18
+const ROW_GAP = 12
 const ROW_H = LABEL_H + STAVE_H + ROW_GAP
 
 export default function TabRenderer({ measures, timeSignature }: Props) {
@@ -59,23 +59,23 @@ export default function TabRenderer({ measures, timeSignature }: Props) {
         if (row.label) {
           context.save()
           context.setFont('Arial', 11, 'bold')
-          context.fillStyle = '#6366f1'
+          context.fillStyle = '#9b6b1f'
           ;(context as unknown as CanvasRenderingContext2D).fillText(row.label, 20, rowY + LABEL_H - 4)
           context.restore()
         }
 
         let x = 20
         row.measures.forEach((measure, i) => {
-          const staveY = rowY + LABEL_H + 6
+          const staveY = rowY + LABEL_H - 16
+          const tabStave = new TabStave(x, staveY, MEASURE_W - 10)
 
-          // Chord name above measure
+          // Chord name just above the top string
           context.save()
-          context.setFont('Arial', 10, 'bold')
-          context.fillStyle = '#6366f1'
-          ;(context as unknown as CanvasRenderingContext2D).fillText(measure.chordName, x + 4, staveY - 2)
+          context.setFont('Arial', 11, 'bold')
+          context.fillStyle = '#9b6b1f'
+          ;(context as unknown as CanvasRenderingContext2D).fillText(measure.chordName, x + 4, tabStave.getYForLine(0) - 10)
           context.restore()
 
-          const tabStave = new TabStave(x, staveY, MEASURE_W - 10)
           if (i === 0) tabStave.addTabGlyph()
           tabStave.setContext(context).draw()
 

@@ -1,8 +1,10 @@
 import { useSongStore } from '../../store/songStore'
+import { stripChords } from '../../lib/chart'
 
 export default function LyricsEditor() {
   const lyrics = useSongStore((s) => s.song.lyrics)
   const setLyrics = useSongStore((s) => s.setLyrics)
+  const words = stripChords(lyrics).split(/\s+/).filter(Boolean).length
 
   return (
     <div className="flex flex-col h-full">
@@ -11,7 +13,7 @@ export default function LyricsEditor() {
           Lyrics
         </span>
         <span className="text-xs text-gray-600">
-          {lyrics.split('\n').length} lines · {lyrics.split(/\s+/).filter(Boolean).length} words
+          {lyrics.split('\n').length} lines · {words} words · chords in [brackets] show in Practise
         </span>
       </div>
       <textarea

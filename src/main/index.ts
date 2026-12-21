@@ -13,8 +13,8 @@ function createWindow(): void {
     show: false,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#111827',
-      symbolColor: '#9ca3af',
+      color: '#181512',
+      symbolColor: '#a3978a',
       height: 36
     },
     ...(process.platform === 'linux'
