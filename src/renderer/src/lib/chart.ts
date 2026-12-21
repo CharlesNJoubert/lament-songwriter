@@ -24,12 +24,17 @@ export interface ChartSection {
 
 const BRACKET_RE = /\[([^\]]+)\]/g
 
+const SECTION_WORD =
+  /^(the\s+)?(intro|verse|pre[- ]?chorus|chorus|post[- ]?chorus|refrain|hook|bridge|middle 8|breakdown|break|turn|turnaround|interlude|instrumental|solo|riff|outro|ending|coda|tag|vamp|playthrough)\b/i
+
 function sectionLabel(line: string): string | null {
   const t = line.trim()
   const bracket = /^\[([^\]]+)\]$/.exec(t)
   if (bracket && !isChord(bracket[1])) return bracket[1].trim()
-  // Allows labels like "Verse 4 (The Turn):" or "Chorus 2 & Outro:".
+  // "Verse 4 (The Turn):" or "Chorus 2 & Outro:". Only lines that start with a
+  // section word count, so a lyric ending in a colon stays a lyric.
   const colon = /^([A-Za-z][A-Za-z0-9 \-'()&/.,]{0,40}):$/.exec(t)
+  if (colon && !SECTION_WORD.test(colon[1])) return null
   if (colon) return colon[1].trim()
   return null
 }

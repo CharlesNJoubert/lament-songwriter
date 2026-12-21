@@ -34,10 +34,12 @@ Write only the lyric output. No commentary, no explanation, no labels. Just the 
 
 function friendlyError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err)
-  if (/API key not valid|API_KEY_INVALID|401|403/i.test(msg)) return 'Google rejected the API key. Check it in Settings.'
-  if (/503|high demand|overloaded/i.test(msg)) return 'Gemini is busy right now. Try again in a few minutes.'
-  if (/429|quota|rate/i.test(msg)) return 'Free-tier limit reached. Wait a minute and try again.'
-  if (/404|not found/i.test(msg) && /model/i.test(msg)) return 'That Gemini model is not available. Pick another in Settings.'
+  // SDK errors read "Error fetching from …/models/x:generateContent: [404 Not Found] …", so
+  // match the bracketed status, never bare words that also appear in the URL.
+  if (/API key not valid|API_KEY_INVALID|\[40[13]\b/i.test(msg)) return 'Google rejected the API key. Check it in Settings.'
+  if (/\[503\b|high demand|overloaded/i.test(msg)) return 'Gemini is busy right now. Try again in a few minutes.'
+  if (/\[404\b/.test(msg) && /model/i.test(msg)) return 'That Gemini model is not available. Pick another in Settings.'
+  if (/\[429\b|RESOURCE_EXHAUSTED|quota|rate limit/i.test(msg)) return 'Free-tier limit reached. Wait a minute and try again.'
   return msg || 'Unknown error from the AI'
 }
 

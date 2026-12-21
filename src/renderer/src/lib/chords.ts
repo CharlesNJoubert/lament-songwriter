@@ -89,7 +89,11 @@ const A_SHAPES: Record<string, Shape> = {
   sus2: { frets: [null, 0, 2, 2, 0, 0], fingers: [0, 1, 3, 4, 1, 1] }
 }
 
-function shapeFamily(quality: string): string {
+/** Movable shape family for a chord quality, or null when no shape here fits. */
+function shapeFamily(quality: string): string | null {
+  // Diminished, augmented and half-diminished chords need their own shapes:
+  // better no diagram than a major barre under the wrong name.
+  if (/dim|aug|°|ø|\+|b5|#5/.test(quality)) return null
   if (quality in A_SHAPES) return quality
   if (/^(min|m)$/.test(quality)) return 'm'
   if (/^(M7|maj9)$/.test(quality)) return 'maj7'
@@ -104,6 +108,7 @@ function buildBarre(name: string, root: string, quality: string): ChordDef | nul
   const rootIdx = NOTE_INDEX[root]
   if (rootIdx === undefined) return null
   const family = shapeFamily(quality)
+  if (family === null) return null
   const options: { shape: Shape; fret: number }[] = []
   const eFret = (rootIdx - NOTE_INDEX.E + 12) % 12
   const aFret = (rootIdx - NOTE_INDEX.A + 12) % 12

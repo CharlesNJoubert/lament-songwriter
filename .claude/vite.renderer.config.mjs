@@ -43,15 +43,23 @@ function devBridge() {
       })
       server.middlewares.use('/__dev/settings', (_req, res) => {
         res.setHeader('content-type', 'application/json')
-        res.end(JSON.stringify({ hasGoogleKey: hasKey(), keySource: hasKey() ? 'env' : null, model: model(), defaultModel: model() }))
+        res.end(JSON.stringify({ hasGoogleKey: hasKey(), keySource: hasKey() ? 'env' : null, model: model(), defaultModel: model(), encryptionAvailable: false }))
       })
       server.middlewares.use('/__dev/analyse', async (req, res) => {
-        let body = ''
-        for await (const chunk of req) body += chunk
-        const send = (o) => {
+        const send = (o, status = 200) => {
+          res.statusCode = status
           res.setHeader('content-type', 'application/json')
           res.end(JSON.stringify(o))
         }
+        // Only the preview page itself may spend the Gemini key: POST + JSON
+        // (forces a CORS preflight cross-site) from this server's own origin.
+        const origin = req.headers.origin
+        const own = [`http://localhost:5174`, `http://127.0.0.1:5174`]
+        if (req.method !== 'POST' || !String(req.headers['content-type'] || '').startsWith('application/json') || (origin && !own.includes(origin))) {
+          return send({ ok: false, error: 'Forbidden' }, 403)
+        }
+        let body = ''
+        for await (const chunk of req) body += chunk
         try {
           const { url } = JSON.parse(body || '{}')
           const id = youtubeId(url || '')

@@ -167,7 +167,8 @@ export const useSongStore = create<SongStore>()(
       // `song` is not persisted: rebuild it from the saved list so the active
       // song (and its edits) survive a restart.
       merge: (persisted, current) => {
-        const p = persisted as Partial<SongStore>
+        // zustand passes undefined when nothing is saved yet (first launch).
+        const p = (persisted ?? {}) as Partial<SongStore>
         const songs = p.songs?.length ? p.songs : current.songs
         const song = songs.find((s) => s.id === p.activeSongId) ?? songs[0]
         return { ...current, songs, activeSongId: song.id, song }

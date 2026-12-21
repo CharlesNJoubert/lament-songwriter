@@ -1,9 +1,11 @@
 import { useSongStore } from '../../store/songStore'
 import PatternRow from './PatternRow'
+import { meterFor } from '../../lib/rhythm'
 
 export default function StrummingPanel() {
   const patterns = useSongStore((s) => s.song.strummingPatterns)
-  const compound = useSongStore((s) => s.song.timeSignature[1] === 8)
+  const timeSignature = useSongStore((s) => s.song.timeSignature)
+  const eighthsPerBeat = meterFor(timeSignature).eighthsPerBeat
 
   return (
     <div className="h-full flex flex-col p-6 overflow-y-auto">
@@ -16,7 +18,7 @@ export default function StrummingPanel() {
 
       <div className="space-y-4">
         {patterns.map((pattern, i) => (
-          <PatternRow key={i} pattern={pattern} compound={compound} />
+          <PatternRow key={i} pattern={pattern} eighthsPerBeat={eighthsPerBeat} />
         ))}
       </div>
 

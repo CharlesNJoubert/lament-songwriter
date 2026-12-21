@@ -55,7 +55,13 @@ export default function ImportDialog() {
     }
     setPhase({ kind: 'working', started: Date.now() })
     setNow(Date.now())
-    const res = await window.api.analyseVideo(url.trim())
+    let res: Awaited<ReturnType<typeof window.api.analyseVideo>>
+    try {
+      res = await window.api.analyseVideo(url.trim())
+    } catch (err) {
+      setPhase({ kind: 'error', message: err instanceof Error ? err.message : 'The import stopped unexpectedly. Try again.' })
+      return
+    }
     if (!res.ok) {
       setPhase({ kind: 'error', message: res.error })
       return

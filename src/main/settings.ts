@@ -17,6 +17,8 @@ export interface PublicSettings {
   keySource: 'settings' | 'env' | null
   model: string
   defaultModel: string
+  /** False when the OS has no keychain, so a saved key would be stored unencrypted. */
+  encryptionAvailable: boolean
 }
 
 export const DEFAULT_MODEL = 'gemini-flash-latest'
@@ -62,7 +64,8 @@ export function getPublicSettings(): PublicSettings {
     hasGoogleKey: fromSettings || fromEnv,
     keySource: fromSettings ? 'settings' : fromEnv ? 'env' : null,
     model: getModel(),
-    defaultModel: process.env.GEMINI_MODEL || DEFAULT_MODEL
+    defaultModel: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    encryptionAvailable: safeStorage.isEncryptionAvailable()
   }
 }
 

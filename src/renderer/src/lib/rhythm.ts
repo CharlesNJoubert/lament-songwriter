@@ -8,6 +8,8 @@ export interface Meter {
   /** Steps that get a beat click (the rest are "&"s). */
   isBeat: (step: number) => boolean
   compound: boolean
+  /** Eighth notes per counted beat: 2 in x/4, 3 in x/8, 4 in x/2. */
+  eighthsPerBeat: number
 }
 
 export function meterFor([num, den]: [number, number]): Meter {
@@ -17,14 +19,26 @@ export function meterFor([num, den]: [number, number]): Meter {
       stepsPerBar: num,
       stepSeconds: (bpm) => 60 / bpm / 3,
       isBeat: (s) => s % 3 === 0,
-      compound: true
+      compound: true,
+      eighthsPerBeat: 3
+    }
+  }
+  if (den === 2) {
+    // Cut time (2/2, 3/2): the tempo counts half notes.
+    return {
+      stepsPerBar: num * 4,
+      stepSeconds: (bpm) => 60 / bpm / 4,
+      isBeat: (s) => s % 4 === 0,
+      compound: false,
+      eighthsPerBeat: 4
     }
   }
   return {
     stepsPerBar: num * 2,
     stepSeconds: (bpm) => 60 / bpm / 2,
     isBeat: (s) => s % 2 === 0,
-    compound: false
+    compound: false,
+    eighthsPerBeat: 2
   }
 }
 
@@ -43,17 +57,24 @@ export function beatStarts(p: StrummingPattern): number[] {
   })
 }
 
-/** Spoken count for a position: "1 & 2 &" in simple time, "1 2 3 4 5 6" in compound. */
-export function countLabel(pos: number, compound: boolean): string {
-  if (compound) return Number.isInteger(pos) ? String(pos + 1) : '&'
-  const beat = Math.floor(pos / 2) + 1
-  const frac = pos % 2
+/**
+ * Spoken count for a position in eighths: "1 & 2 &" in x/4, "1 2 3 4 5 6" in
+ * compound x/8, and "1 e & a" across each half-note beat in x/2.
+ */
+export function countLabel(pos: number, eighthsPerBeat: number): string {
+  if (eighthsPerBeat === 3) return Number.isInteger(pos) ? String(pos + 1) : '&'
+  const beat = Math.floor(pos / eighthsPerBeat) + 1
+  const frac = (pos % eighthsPerBeat) / eighthsPerBeat // 0, ¼, ½, ¾ of the beat
   if (frac === 0) return String(beat)
-  if (frac === 1) return '&'
-  return frac < 1 ? 'e' : 'a'
+  if (frac === 0.5) return '&'
+  return frac < 0.5 ? 'e' : 'a'
 }
 
-/** Index of the strum sounding at the given metronome step, or -1. */
+/**
+ * Index of the strum sounding now, or -1. `step` counts eighths since the
+ * metronome started (not since the bar began), so patterns longer or shorter
+ * than one bar keep their own cycle.
+ */
 export function activeBeat(p: StrummingPattern, step: number): number {
   if (step < 0) return -1
   const total = p.beats.reduce((n, b) => n + beatLength(b), 0) || 1

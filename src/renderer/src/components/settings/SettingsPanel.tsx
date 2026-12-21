@@ -48,7 +48,10 @@ export default function SettingsPanel() {
             >
               aistudio.google.com
             </button>
-            . It is stored encrypted on this computer and only sent to Google.
+            .{' '}
+            {settings?.encryptionAvailable === false
+              ? 'This computer has no system keychain the app can use, so a saved key is kept unencrypted in the app’s settings file. It is only sent to Google.'
+              : 'It is stored encrypted with your system keychain and only sent to Google.'}
           </p>
 
           <p className="mt-4 text-sm text-gray-300">

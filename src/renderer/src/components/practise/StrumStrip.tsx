@@ -5,12 +5,13 @@ import { activeBeat, beatStarts, countLabel } from '../../lib/rhythm'
 interface Props {
   pattern: StrummingPattern
   step: number
-  compound: boolean
+  /** Eighth notes per counted beat (see meterFor). */
+  eighthsPerBeat: number
   large?: boolean
 }
 
 /** One bar of strums with the count underneath; the sounding strum lights up. */
-export default function StrumStrip({ pattern, step, compound, large }: Props) {
+export default function StrumStrip({ pattern, step, eighthsPerBeat, large }: Props) {
   const starts = beatStarts(pattern)
   const active = activeBeat(pattern, step)
   const size = large ? 20 : 16
@@ -50,7 +51,7 @@ export default function StrumStrip({ pattern, step, compound, large }: Props) {
               {b.direction === 'rest' && <span className="block text-center" style={{ height: size, width: size }}>·</span>}
             </span>
             <span className={`mt-0.5 text-[11px] tabular-nums ${on ? 'text-indigo-200' : 'text-gray-500'}`}>
-              {countLabel(starts[i], compound)}
+              {countLabel(starts[i], eighthsPerBeat)}
             </span>
           </div>
         )

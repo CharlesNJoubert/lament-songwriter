@@ -19,6 +19,7 @@ export interface AppSettings {
   keySource: 'settings' | 'env' | null
   model: string
   defaultModel: string
+  encryptionAvailable: boolean
 }
 
 export interface SettingsPatch {

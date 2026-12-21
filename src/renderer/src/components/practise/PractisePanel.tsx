@@ -150,7 +150,10 @@ export default function PractisePanel() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable]')) return
+      // Leave keys to anything that handles them itself: fields, buttons, links,
+      // radio/tab controls, and the import dialog.
+      if (e.defaultPrevented) return
+      if (t.closest('input, textarea, select, [contenteditable], button, a, [role="radio"], [role="tab"], [role="dialog"]')) return
       if (e.code === 'Space') {
         e.preventDefault()
         setScrolling((v) => !v)
@@ -402,7 +405,11 @@ export default function PractisePanel() {
               )}
             </div>
             {song.strummingPatterns.length <= 1 && <p className="mb-2 text-xs text-gray-400">{pattern.name}</p>}
-            <StrumStrip pattern={pattern} step={metro.step} compound={meter.compound} />
+            <StrumStrip
+              pattern={pattern}
+              step={metro.step < 0 ? -1 : Math.max(0, metro.bar - 1) * meter.stepsPerBar + metro.step}
+              eighthsPerBeat={meter.eighthsPerBeat}
+            />
             <p className="mt-3 text-xs leading-relaxed text-gray-500">
               {metro.running
                 ? 'Strum along with the lit arrow.'
